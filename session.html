@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>스프링부트 오류 잡기 세션</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=D2Coding&family=Fira+Code:wght@400;700&family=Nanum+Gothic+Coding&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'D2Coding', 'Nanum Gothic Coding', 'Fira Code', monospace;
+            background-color: #1a202c; /* 어두운 배경 */
+        }
+
+        .window-container {
+            background-color: #2c3e50; /* 어두운 남색/회색 */
+            border: 1px solid #4a5568;
+            border-radius: 0.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* 그리드 배경 */
+        .grid-bg {
+            background-image:
+                linear-gradient(rgba(74, 85, 104, 0.5) 1px, transparent 1px),
+                linear-gradient(to right, rgba(74, 85, 104, 0.5) 1px, transparent 1px);
+            background-size: 2rem 2rem;
+        }
+
+        /* 코드 하이라이팅 색상 */
+        .code-comment { color: #9ca3af; } /* 회색 */
+        .code-string { color: #facc15; } /* 노랑 */
+        .code-keyword { color: #c084fc; } /* 보라 */
+        .code-class { color: #6ee7b7; } /* 민트 */
+        .code-method { color: #93c5fd; } /* 파랑 */
+        .code-number { color: #fb923c; } /* 주황 */
+        .code-annotation { color: #f9a8d4; } /* 핑크 */
+        
+        .slide {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            height: 100%;
+        }
+        .slide.active {
+            display: block;
+            opacity: 1;
+        }
+        
+        /* 마크다운 스타일링 */
+        h1, h2, h3, h4 { font-weight: bold; }
+        h1 { font-size: 2.5rem; line-height: 1.2; }
+        h2 { font-size: 2rem; border-bottom: 2px solid #4a5568; padding-bottom: 0.5rem; margin-bottom: 1rem; }
+        h3 { font-size: 1.5rem; }
+        
+        pre, code {
+            font-family: 'D2Coding', 'Fira Code', monospace;
+        }
+        pre {
+            background-color: rgba(0,0,0,0.3);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        :not(pre) > code {
+            background-color: rgba(250, 204, 21, 0.2); /* 노란색 배경 */
+            color: #facc15; /* 노란색 텍스트 */
+            padding: 0.1em 0.4em;
+            border-radius: 0.25rem;
+            font-size: 0.9em;
+        }
+        
+        table {
+            border-collapse: collapse;
+            width: 100%;
+        }
+        th, td {
+            border: 1px solid #4a5568;
+            padding: 0.75rem;
+            text-align: left;
+        }
+        th {
+            background-color: rgba(255,255,255,0.1);
+        }
+        
+        blockquote {
+            border-left: 4px solid #facc15;
+            padding-left: 1rem;
+            margin-left: 0;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 flex items-center justify-center min-h-screen p-4 sm:p-8">
+
+    <div class="window-container w-full max-w-6xl h-[80vh] min-h-[700px]">
+        <!-- Title Bar -->
+        <div class="title-bar bg-gray-800 p-2 flex items-center gap-2 border-b border-gray-700 flex-shrink-0">
+            <div class="w-3 h-3 rounded-full bg-red-500"></div>
+            <div class="w-3 h-3 rounded-full bg-yellow-500"></div>
+            <div class="w-3 h-3 rounded-full bg-green-500"></div>
+            <div class="text-sm text-gray-400 ml-4">/bin/bash -- SpringBootErrorSession.sh</div>
+        </div>
+
+        <!-- Slides Content -->
+        <div class="slides-container flex-grow p-8 sm:p-12 overflow-y-auto grid-bg relative">
+            
+            <!-- Slide 1: 제목 -->
+            <section class="slide active">
+                <div class="flex flex-col h-full justify-between">
+                    <div>
+                        <pre><code class="code-comment">// Welcome to the Console Log</code>
+<span class="code-keyword">System</span>.<span class="code-class">out</span>.<span class="code-method">println</span>(<span class="code-string">"콘솔 로그 분석 let's go"</span>);</pre>
+                    </div>
+                    <div class="text-center my-8">
+                        <h1 class="text-4xl md:text-6xl font-bold leading-tight">
+                            <span class="text-gray-400">{</span> 백엔드를 위한<span class="code-keyword">;</span><br>
+                            스프링부트 오류 잡기 세션 <span class="text-gray-400">}</span>
+                        </h1>
+                    </div>
+                    <div class="flex justify-between items-end">
+                        <div class="text-sm text-gray-500">
+                           <p>한지오</p>
+                        </div>
+                        <div class="text-right">
+                           <pre class="inline-block"><code class="code-comment">// Ready to Start?</code>
+<span class="code-keyword">System</span>.<span class="code-class">out</span>.<span class="code-method">println</span>(<span class="code-string">"Next Page >>"</span>);</pre>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 2: 강의 목표 -->
+            <section class="slide">
+                <h2>INDEX: 오늘 우리가 얻어갈 것</h2>
+<pre><code class="code-comment">// Mission for Today</code>
+<span class="code-keyword">public class</span> <span class="code-class">Goal</span> {
+    <span class="code-keyword">public static void</span> <span class="code-method">main</span>(<span class="code-class">String</span>[] args) {
+        <span class="code-comment">// "어? 버그다! (전체 복붙)" ❌ "문제의 원인을 나타내는 코드는 이거구나!(한줄 보기)" ⭕</span>
+        
+        <span class="code-comment">// 목표 1: 로그의 기본(레벨, 구조)을 이해한다.</span>
+        <span class="code-method">checkGoal</span>(<span class="code-number">1</span>, <span class="code-string">"로그 기본기 다지기"</span>);
+
+        <span class="code-comment">// 목표 2: HTTP 상태 코드로 오류의 범위를 좁힌다.</span>
+        <span class="code-method">checkGoal</span>(<span class="code-number">2</span>, <span class="code-string">"HTTP 상태 코드 이해"</span>);
+
+        <span class="code-comment">// 목표 3: 실무에서 자주 만나는 오류 로그를 직접 분석하고 해결한다.</span>
+        <span class="code-method">checkGoal</span>(<span class="code-number">3</span>, <span class="code-string">"실전 오류 로그 분석"</span>);
+    }
+}
+</code></pre>
+                <p class="mt-8 text-xl text-center font-bold text-yellow-300">오늘의 목표 : 콘솔 로그를 통해 에러의 정확한 원인을 찾을 수 있는 능력 얻고 가기</p>
+            </section>
+
+            <!-- Slide 3: 왜 '로그'를 읽어야 할까요? -->
+            <section class="slide">
+                <h2>// Log: The Only Witness</h2>
+                <h3 class="mb-4 text-2xl">로그는 에러의 원인을 보여주는 천사👼</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-red-900 bg-opacity-30 p-4 rounded-lg">
+                        <h4 class="text-lg font-bold text-red-400 mb-2">BAD REQUEST 👎</h4>
+                        <ul>
+                            <li>"Run이 안되네. 왜 이러지?"</li>
+                            <li>"갑자기 500 에러가 떠요."</li>
+                        </ul>
+                    </div>
+                    <div class="bg-green-900 bg-opacity-30 p-4 rounded-lg">
+                        <h4 class="text-lg font-bold text-green-400 mb-2">GOOD REQUEST 👍</h4>
+                        <p>"<code class="code-class">NullPointerException</code>이 <code class="code-string">PostService:32</code>에서 발생했네. 로그를 보니 <code class="code-class">userRepository</code>가 주입되지 않은 것 같아!"</p>
+                    </div>
+                </div>
+                <blockquote class="mt-8 p-4 bg-gray-800 rounded-lg">
+                    <p class="text-xl font-bold">로그 분석 = 문제 해결의 90%</p>
+                    <p class="mt-2 text-yellow-300">'정확한 원인 파악' '신속한 해결' 'AI 툴과 원활한 커뮤니케이션'</p>
+                </blockquote>
+            </section>
+
+            <!-- Slide 4: 로그 레벨 계층 구조 -->
+            <section class="slide">
+                <h2>// Log Level Hierarchy</h2>
+                <h3 class="mb-4 text-xl">심각도에 따라 로그 레벨의 계층 구조를 나눌 수 있어요.</h3>
+                <pre><code><span class="code-comment">// 설정된 레벨 이상의 모든 로그가 출력됩니다. (기본값: INFO)</span>
+<span style="color: #ef4444;">ERROR</span>   <span class="code-comment">// 심각한 오류! (시스템 장애)</span>
+<span style="color: #f97316;">WARN</span>    <span class="code-comment">// 잠재적 위험! (경고)</span>
+<span style="color: #3b82f6;">INFO</span>    <span class="code-comment">// 주요 흐름! (정보)</span>
+<span style="color: #22c55e;">DEBUG</span>   <span class="code-comment">// 상세 정보! (개발용)</span>
+<span style="color: #a3e635;">TRACE</span>   <span class="code-comment">// 모든 것! (가장 상세함)</span></code></pre>
+                <blockquote class="mt-6 p-4 bg-gray-800 rounded-lg">
+                    <p class="text-lg font-bold"><code>logging.level.root=INFO</code>로 설정하면?</p>
+                    <p class="mt-2 text-yellow-300"><code>INFO</code>, <code>WARN</code>, <code>ERROR</code> 레벨의 로그가 모두 출력됩니다.</p>
+                </blockquote>
+            </section>
+
+            <!-- Slide 5: HTTP 상태 코드 -->
+            <section class="slide">
+                <h2>// HTTP Status Codes: The First Clue</h2>
+                <h3 class="mb-4 text-xl">스웨거, 포스트맨과 같은 API 테스트 도구에서 볼 수 있는 오류</h3>
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-blue-900 bg-opacity-30 p-4 rounded-lg">
+                        <h4 class="text-2xl font-bold text-blue-400 mb-2">4xx Client Error</h4>
+                        <p>"<span class="font-bold">내 코드 및 요청</span>의 문제"</p>
+                        <ul class="mt-2 list-disc list-inside">
+                            <li><strong>400 Bad Request</strong>: 문법 오류, 파라미터 누락 등</li>
+                            <li><strong>401 Unauthorized</strong>: 인증(로그인) 실패</li>
+                            <li><strong>403 Forbidden</strong>: 권한 없음</li>
+                            <li><strong>404 Not Found</strong>: 요청한 리소스(URL) 없음</li>
+                        </ul>
+                    </div>
+                    <div class="bg-red-900 bg-opacity-30 p-4 rounded-lg">
+                        <h4 class="text-2xl font-bold text-red-400 mb-2">5xx Server Error</h4>
+                        <p>"<span class="font-bold">서버</span>의 문제"</p>
+                         <ul class="mt-2 list-disc list-inside">
+                            <li><strong>500 Internal Server Error</strong>: 서버 내부 로직 처리 중 발생한 모든 예외</li>
+                            <li><strong>502 Bad Gateway</strong>: 게이트웨이/프록시 서버 오류</li>
+                            <li><strong>503 Service Unavailable</strong>: 서버 과부하, 점검 중</li>
+                        </ul>
+                    </div>
+                </div>
+                <blockquote class="mt-8 p-4 bg-gray-800 rounded-lg">
+                    <p class="text-xl font-bold">500 에러가 발생했다면? 👉 이제 서버의 <span class="text-yellow-300">콘솔 로그</span>를 볼 차례</p>
+                </blockquote>
+            </section>
+
+            <!-- Slide 6: 유형 1. NoUniqueBeanDefinitionException -->
+            <section class="slide">
+                <h2>// ERROR TYPE 01: Too Many Beans</h2>
+                <h3 class="text-2xl mb-4">"어떤 파일을 써야 할지 모르겠어요!"</h3>
+                
+                <h4 class="text-lg font-bold mt-6 mb-2">주요 로그 메시지</h4>
+                <pre><code class="text-red-400">NoUniqueBeanDefinitionException</code>: `NotificationService` 타입의 빈이 하나일 것으로 예상했는데, `smsNotificationService`, `emailNotificationService` 2개를 찾았습니다.</pre>
+                
+                <h4 class="text-lg font-bold mt-6 mb-2">발생 원인</h4>
+                <p>하나의 인터페이스(<code>NotificationService</code>)를 구현한 클래스가 두 개 이상인데, 어떤 구현체를 주입해야 할지 Spring이 결정하지 못하는 상황입니다.</p>
+<pre><code><span class="code-keyword">@Service</span>
+<span class="code-keyword">public class</span> <span class="code-class">PostService</span> {
+    <span class="code-comment">// NotificationService 타입의 Bean이 2개(Sms, Email)라 주입 실패!</span>
+    <span class="code-keyword">private final</span> <span class="code-class">NotificationService</span> notificationService;
+}</code></pre>
+            </section>
+            
+            <!-- Slide 7: 실습 @Qualifier -->
+            <section class="slide">
+                <h2>// DEBUGGING 01: @Qualifier</h2>
+                <h3 class="mb-4 text-xl"><code>@Qualifier</code>로 사용할 Bean을 명확히 지정해주자!</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-lg font-bold mb-2">구현체 클래스들</h4>
+<pre><code><span class="code-comment">// SmsNotificationService.java</span>
+<span class="code-annotation">@Service</span>(<span class="code-string">"smsNotifier"</span>)
+<span class="code-keyword">public class</span> <span class="code-class">SmsNotificationService</span> <span class="code-keyword">implements</span> <span class="code-class">NotificationService</span> { ... }
+
+<span class="code-comment">// EmailNotificationService.java</span>
+<span class="code-annotation">@Service</span>(<span class="code-string">"emailNotifier"</span>)
+<span class="code-keyword">public class</span> <span class="code-class">EmailNotificationService</span> <span class="code-keyword">implements</span> <span class="code-class">NotificationService</span> { ... }
+</code></pre>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold mb-2">해결 코드</h4>
+<pre><code><span class="code-comment">// PostService.java</span>
+<span class="code-keyword">@Service</span>
+<span class="code-keyword">public class</span> <span class="code-class">PostService</span> {
+    <span class="code-keyword">private final</span> <span class="code-class">NotificationService</span> notificationService;
+
+    <span class="code-comment">// 생성자에서 @Qualifier로 사용할 Bean의 이름을 지정</span>
+    <span class="code-keyword">public</span> <span class="code-method">PostService</span>(<span class="code-annotation">@Qualifier</span>(<span class="code-string">"smsNotifier"</span>) <span class="code-class">NotificationService</span> ns) {
+        <span class="code-keyword">this</span>.notificationService = ns;
+    }
+}
+</code></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Slide 8: 유형 2. API 스펙과 500 에러 -->
+            <section class="slide">
+                 <h2>// ERROR TYPE 02: API Spec Mismatch</h2>
+                 <h3 class="text-2xl mb-4">"요청 데이터가 이상한데...?! (500 ERROR)"</h3>
+                 
+                 <h4 class="text-lg font-bold mt-6 mb-2">상황 분석</h4>
+                 <p>새로운 게시글을 생성(<code>POST</code>)할 때, 서버가 자동으로 부여해야 할 <code>id</code>를 클라이언트가 요청 본문(Request Body)에 포함해서 보냄</p>
+<pre><code><span class="code-comment">// POST /posts 요청 본문</span>
+{
+  <span class="code-string">"id"</span>: <span class="code-number">0</span>, <span class="code-comment">// &lt;-- 이 필드가 문제!</span>
+  <span class="code-string">"title"</span>: <span class="code-string">"Swagger test"</span>,
+  <span class="code-string">"content"</span>: <span class="code-string">"..."</span>
+}</code></pre>
+                
+                 <h4 class="text-lg font-bold mt-6 mb-2">로그 분석</h4>
+                 <p>JPA는 <code>id</code> 값이 <code>null</code>이 아니면 새로운 데이터로 인식하지 않고, <code>UPDATE</code>를 시도합니다. DB에 <code>id=0</code>인 데이터가 없으므로 500 에러가 발생함.</p>
+                 <pre><code class="text-red-400">Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.springframework.orm.ObjectOptimisticLockingFailureException: Row was updated or deleted by another transaction (or unsaved-value mapping was incorrect): [com.likelion.LogSession.domain.Post#0]] with root cause</code>: `Post#0`을 수정/삭제하려고 했는데 다른 트랜잭션이 먼저 처리했거나, DB에 해당 데이터가 없습니다.</pre>
+            </section>
+            
+            <!-- Slide 9: 실습 DTO -->
+            <section class="slide">
+                <h2>// DEBUGGING 02: Using DTO</h2>
+                <h3 class="mb-4 text-xl">요청/응답 전용 객체(DTO)를 사용해 API 설계를 명확히 하기</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div>
+                        <h4 class="text-lg font-bold mb-2">생성 요청 DTO</h4>
+<pre><code><span class="code-comment">// CreatePostRequestDto.java</span>
+<span class="code-comment">// id 필드 제외</span>
+<span class="code-keyword">public class</span> <span class="code-class">CreatePostRequestDto</span> {
+    <span class="code-keyword">private</span> <span class="code-class">String</span> title;
+    <span class="code-keyword">private</span> <span class="code-class">String</span> content;
+}</code></pre>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-bold mb-2">수정된 컨트롤러</h4>
+<pre><code><span class="code-comment">// PostController.java</span>
+<span class="code-annotation">@PostMapping</span>(<span class="code-string">"/posts"</span>)
+<span class="code-keyword">public</span> <span class="code-class">Post</span> <span class="code-method">createPost</span>(
+    <span class="code-annotation">@RequestBody</span> <span class="code-class">CreatePostRequestDto</span> requestDto <span class="code-comment">// &lt;-- 엔티티 대신 DTO로 받음</span>
+) {
+    <span class="code-keyword">return</span> postService.<span class="code-method">createPost</span>(requestDto);
+}</code></pre>
+                    </div>
+                </div>
+                 <blockquote class="mt-8 p-4 bg-green-900 bg-opacity-30 rounded-lg">
+                    <p class="text-xl font-bold">이제 Swagger UI의 Request Body에서 <code>id</code> 필드가 사라져 바로 실행을 눌렀을때 API 200 호출로 반환됨</p>
+                </blockquote>
+            </section>
+            
+            <!-- Slide 10: 유형 3. Lombok 어노테이션 누락 -->
+            <section class="slide">
+                <h2>// ERROR TYPE 03: The Annotations</h2>
+                <h3 class="text-2xl mb-4">"분명 필드는 다 있는데, 왜 데이터를 못 읽지?"</h3>
+
+                <h4 class="text-lg font-bold mt-6 mb-2">상황 분석</h4>
+                <p><code>CreatePostRequestDto</code> 클래스에 Lombok 어노테이션(<code>@Getter</code>, <code>@Setter</code>, <code>@NoArgsConstructor</code>)이 없다면?</p>
+<pre><code><span class="code-comment">// CreatePostRequestDto.java</span>
+<span class="code-keyword">public class</span> <span class="code-class">CreatePostRequestDto</span> {
+    <span class="code-keyword">private</span> <span class="code-class">String</span> title;
+    <span class="code-keyword">private</span> <span class="code-class">String</span> content;
+    <span class="code-comment">// Getter, Setter, 기본 생성자 없음!</span>
+}</code></pre>
+
+                <h4 class="text-lg font-bold mt-6 mb-2">로그 분석</h4>
+                <p>Spring은 JSON 데이터를 Java 객체로 변환할 때 <code>Jackson</code>이라는 라이브러리를 사용합니다. Jackson은 객체를 생성하고 필드에 값을 채워 넣기 위해 <b>기본 생성자</b>와 <b>Setter</b>가 필요합니다.</p>
+                <pre><code class="text-red-400">likelion\LogSession\service\PostService.java:18: error: cannot find symbol post.setTitle(requestDto.getTitle());</code> : 즉, CreatePostRequestDto의 인스턴스를 만들 수 없는 상황</pre>
+            </section>
+
+            <!-- Slide 11: 실습 Lombok -->
+            <section class="slide">
+                <h2>// DEBUGGING 03: The Reason for Lombok</h2>
+                <h3 class="mb-4 text-xl">Lombok 활용을 위해서 잊지 말 것!</h3>
+
+                <h4 class="text-lg font-bold mb-2">Jackson(JSON 변환기)의 작업 순서</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-left">
+                    <div class="p-4 bg-gray-800 rounded-lg">
+                        <p class="font-bold text-lg mb-2">➡️ 요청 (JSON → Java 객체)</p>
+                        <ol class="list-decimal list-inside">
+                            <li><strong>기본 생성자 필요</strong>: <code>new Dto()</code>로 텅 빈 객체 생성</li>
+                            <li><strong>Setter 필요</strong>: JSON key를 보고 <code>setField(...)</code>로 값 채우기</li>
+                        </ol>
+                    </div>
+                    <div class="p-4 bg-gray-800 rounded-lg">
+                        <p class="font-bold text-lg mb-2">⬅️ 응답 (Java 객체 → JSON)</p>
+                        <ol class="list-decimal list-inside">
+                             <li><strong>Getter 필요</strong>: <code>getField()</code>로 값을 읽어 JSON key-value 생성</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <h4 class="text-lg font-bold mt-8 mb-2">해결 코드</h4>
+<pre><code><span class="code-comment">// PostCreateRequestDto.java</span>
+<span class="code-annotation">@Getter</span>             <span class="code-comment">// 응답(Java -> JSON)을 위해 필요</span>
+<span class="code-annotation">@Setter</span>             <span class="code-comment">// 요청(JSON -> Java)을 위해 필요</span>
+<span class="code-annotation">@NoArgsConstructor</span>  <span class="code-comment">// 요청(JSON -> Java)을 위해 필요</span>
+<span class="code-keyword">public class</span> <span class="code-class">PostCreateRequestDto</span> {
+    <span class="code-keyword">private</span> <span class="code-class">String</span> title;
+    <span class="code-keyword">private</span> <span class="code-class">String</span> content;
+}</code></pre>
+                 <blockquote class="mt-6 p-4 bg-green-900 bg-opacity-30 rounded-lg">
+                    <p class="text-xl font-bold">Lombok 어노테이션들은 Spring(Jackson)이 원활하게 일하기 위한 <b>필수템!!!</b></p>
+                </blockquote>
+            </section>
+            
+            <!-- Slide 12: 스택 트레이스 정복하기 -->
+            <section class="slide">
+                <h2>// How to Read Error Trace Log</h2>
+                <h3 class="text-2xl mb-6">복잡해 보여도, 단서는 항상 로그 안에 있다🔍</h3>
+                <ol class="space-y-4">
+                    <li class="p-4 bg-gray-800 rounded-lg">
+                        <strong class="text-yellow-300 text-lg">1. 가장 위에서부터 읽어라</strong>
+                        <p class="mt-1">맨 위에 있는 예외 메시지가 문제의 현상입니다. (<code class="code-class">NullPointerException</code>, <code class="code-class">IllegalStateException</code> 등)</p>
+                    </li>
+                    <li class="p-4 bg-gray-800 rounded-lg">
+                        <strong class="text-yellow-300 text-lg">2. <code class="code-keyword">Caused by:</code>를 찾아라</strong>
+                        <p class="mt-1">"원인 제공자"입니다. 문제의 근본 원인은 <code class="code-keyword">Caused by:</code> 뒤에 숨어있을 확률이 높습니다.</p>
+                    </li>
+                    <li class="p-4 bg-gray-800 rounded-lg">
+                        <strong class="text-yellow-300 text-lg">3. '내 코드'를 찾아라</strong>
+                        <p class="mt-1">에러 발생 경로에서 <b>내가 작성한 패키지 경로(<code class="code-string">com.likelion...</code>)가 처음 나오는 지점</b>이 바로 디버깅의 시작점입니다.</p>
+                    </li>
+                </ol>
+            </section>
+            
+            <!-- Slide 13: 정리 및 Q&A -->
+            <section class="slide">
+                <h2>// WRAP-UP & Q&A</h2>
+<pre><code><span class="code-comment">// 오늘의 핵심 요약</span>
+<span class="code-keyword">public class</span> <span class="code-class">Summary</span> {
+    <span class="code-keyword">public static void</span> <span class="code-method">main</span>(<span class="code-class">String</span>[] args) {
+        <span class="code-keyword">System</span>.<span class="code-class">out</span>.<span class="code-method">println</span>(<span class="code-string">"1. 4xx 에러는 클라이언트, 5xx 에러는 서버 문제."</span>);
+        <span class="code-keyword">System</span>.<span class="code-class">out</span>.<span class="code-method">println</span>(<span class="code-string">"2. 로그는 위에서부터, 'Caused by'와 '내 코드'를 중심으로!"</span>);
+        <span class="code-keyword">System</span>.<span class="code-class">out</span>.<span class="code-method">println</span>(<span class="code-string">"3. DTO와 Lombok은 API 설계 및 프레임워크와의 약속이다."</span>);
+    }
+}
+</code></pre>
+                <p class="mt-6 text-lg text-center"><strong>연습이 최고의 실력입니다. 일부러 오류를 만들고 해결하는 연습을 해보세요.</strong></p>
+                <h3 class="text-4xl text-center mt-12 font-bold text-yellow-300">감사합니다.</h3>
+            </section>
+
+        </div>
+
+        <!-- Navigation -->
+        <div class="navigation-controls p-2 bg-gray-800 border-t border-gray-700 flex justify-between items-center text-sm flex-shrink-0">
+            <div>
+                <button id="prevBtn" class="px-4 py-1 bg-gray-700 rounded hover:bg-gray-600">&lt; Prev</button>
+                <button id="nextBtn" class="px-4 py-1 bg-gray-700 rounded hover:bg-gray-600">Next &gt;</button>
+            </div>
+            <div id="slide-counter" class="text-gray-400"></div>
+        </div>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const slideCounter = document.getElementById('slide-counter');
+        
+        let currentSlide = 0;
+
+        function showSlide(index) {
+            slides.forEach((slide, i) => {
+                slide.classList.remove('active');
+            });
+            slides[index].classList.add('active');
+            updateCounter();
+        }
+
+        function updateCounter() {
+            slideCounter.textContent = `Slide ${currentSlide + 1} / ${slides.length}`;
+        }
+
+        function nextSlide() {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                showSlide(currentSlide);
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                showSlide(currentSlide);
+            }
+        }
+
+        prevBtn.addEventListener('click', prevSlide);
+        nextBtn.addEventListener('click', nextSlide);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault(); // 스페이스바로 인한 스크롤 방지
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // Initial setup
+        showSlide(currentSlide);
+    </script>
+
+</body>
+</html>
+
