@@ -185,8 +185,8 @@
             <!-- Slide 4: 로그 레벨 계층 구조 -->
             <section class="slide">
                 <h2>// Log Level Hierarchy</h2>
-                <h3 class="mb-4 text-xl">심각도에 따라 로그 레벨의 계층 구조를 나눌 수 있어요.</h3>
-                <pre><code><span class="code-comment">// 설정된 레벨 이상의 모든 로그가 출력됩니다. (기본값: INFO)</span>
+                <h3 class="mb-4 text-2xl">🚨로그확인을 용이하게 만들어주는 로그레벨</h3>
+                <pre><code><span class="code-comment">// TRACE > DEBUG > INFO > WARN > ERROR > FATAL (기본값: INFO)</span>
 <span style="color: #ef4444;">ERROR</span>   <span class="code-comment">// 심각한 오류! (시스템 장애)</span>
 <span style="color: #f97316;">WARN</span>    <span class="code-comment">// 잠재적 위험! (경고)</span>
 <span style="color: #3b82f6;">INFO</span>    <span class="code-comment">// 주요 흐름! (정보)</span>
@@ -201,7 +201,7 @@
             <!-- Slide 5: HTTP 상태 코드 -->
             <section class="slide">
                 <h2>// HTTP Status Codes: The First Clue</h2>
-                <h3 class="mb-4 text-xl">스웨거, 포스트맨과 같은 API 테스트 도구에서 볼 수 있는 오류</h3>
+                <h3 class="mb-4 text-2xl">📜스웨거, 포스트맨과 같은 API 테스트 도구에서 볼 수 있는 오류</h3>
                  <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div class="bg-blue-900 bg-opacity-30 p-4 rounded-lg">
                         <h4 class="text-2xl font-bold text-blue-400 mb-2">4xx Client Error</h4>
@@ -228,59 +228,96 @@
                 </blockquote>
             </section>
 
-            <!-- Slide 6: 유형 1. NoUniqueBeanDefinitionException -->
+            <!-- Slide 6: 환경 변수 관련 에러 -->
             <section class="slide">
-                <h2>// ERROR TYPE 01: Too Many Beans</h2>
-                <h3 class="text-2xl mb-4">"어떤 파일을 써야 할지 모르겠어요!"</h3>
+                <h2>// ERROR TYPE 01: The Environment Variables Conflict</h2>
+                <h3 class="text-2xl mb-4">"코드는 완벽한데... 왜 내 컴퓨터에서만 안 될까?"</h3>
+                <h4 class="text-lg font-bold mt-6 mb-2">상황 분석</h4>
+                <p>분명 프로젝트의 <code>application.yml</code>에는 H2 DB로 설정했는데, 서버 로그에는 계속 H2 연결 오류가 발생합니다. AI한테 물어봐도 올바른 해결 방안을 제시하지 못합니다.</p>
+
+                <h4 class="text-lg font-bold mt-6 mb-2">근본 원인: 설정의 우선순위</h4>
+                <p>스프링 부트는 다양한 곳에서 설정을 읽어오며, 이때 정해진 우선순위가 있습니다. <b>시스템 환경 변수</b>는 <code>application.yml</code>보다 우선순위가 높습니다.</p>
+                <pre><code>🥇 <span class="text-yellow-300">시스템 환경 변수 (SPRING_DATASOURCE_URL=...)</span>
+🥈 <code>application.yml</code> 파일</code></pre>
+
+                 <blockquote class="mt-6 p-4 bg-red-900 bg-opacity-30 rounded-lg">
+                    <p class="text-xl font-bold">내 컴퓨터에 이전에 설정해 둔 PostgreSQL, MySQL 등 데이터베이스 관련 환경 변수가 <code>application.yml</code>의 H2 설정을 <span class="font-bold">강제로 덮어쓰고</span> 있었던 것은 아닌지 확인해보기!</p>
+                </blockquote>
+            </section>
+
+            <!-- Slide 7: 유형 1. 실습 환경 변수 해결 -->
+            <section class="slide">
+                <h2>// DEBUGGING 01: Environment Control</h2>
+                <h3 class="mb-4 text-xl">보이지 않는 설정을 찾아내고 수정해보자!</h3>
+                <h4 class="text-lg font-bold mb-2">문제 해결 워크플로우</h4>
+                <ol class="space-y-3">
+                    <li><strong>1. 환경 변수 확인:</strong> 터미널에서 명령어로 현재 설정된 스프링 관련 환경 변수가 있는지 확인합니다.
+                        <pre class="text-sm"><code># PowerShell
+gci env:SPRING*</code></pre>
+                    </li>
+                    <li><strong>2. 환경 변수 제거:</strong> 시스템에 영구적으로 등록된 변수를 제거합니다. (관리자 권한 필요)
+                        <pre class="text-sm"><code># PowerShell
+[Environment]::SetEnvironmentVariable("SPRING_DATASOURCE_URL", $null, "User")</code></pre>
+                    </li>
+                     <li><strong>3. 빌드 캐시 초기화:</strong> 이전의 잘못된 설정이 남아있을 수 있으므로, Gradle 캐시를 깨끗하게 비워줍니다.
+                        <pre class="text-sm"><code>./gradlew --stop
+./gradlew clean
+./gradlew bootRun</code></pre>
+                    </li>
+                </ol>
+            </section>
+
+            <!-- Slide 8: 유형 2. DB 예약어 충돌 -->
+            <section class="slide">
+                <h2>// ERROR TYPE 02: Database Keyword Collision</h2>
+                <h3 class="text-2xl mb-4">"분명 코드에는 문제가 없는데 로그에 에러가 떠요 🤔"</h3>
                 
-                <h4 class="text-lg font-bold mt-6 mb-2">주요 로그 메시지</h4>
-                <pre><code class="text-red-400">NoUniqueBeanDefinitionException</code>: `NotificationService` 타입의 빈이 하나일 것으로 예상했는데, `smsNotificationService`, `emailNotificationService` 2개를 찾았습니다.</pre>
-                
-                <h4 class="text-lg font-bold mt-6 mb-2">발생 원인</h4>
-                <p>하나의 인터페이스(<code>NotificationService</code>)를 구현한 클래스가 두 개 이상인데, 어떤 구현체를 주입해야 할지 Spring이 결정하지 못하는 상황입니다.</p>
-<pre><code><span class="code-keyword">@Service</span>
-<span class="code-keyword">public class</span> <span class="code-class">PostService</span> {
-    <span class="code-comment">// NotificationService 타입의 Bean이 2개(Sms, Email)라 주입 실패!</span>
-    <span class="code-keyword">private final</span> <span class="code-class">NotificationService</span> notificationService;
+                <h4 class="text-lg font-bold mt-6 mb-2">상황 분석</h4>
+                <p>JPA 엔티티 클래스의 이름을 <code>User</code>로 만들었죠? 하지만 <code>USER</code>는 대부분의 DB에서 이미 사용 중인 <b>'예약어'</b>임!!</p>
+<pre><code><span class="code-comment">// User.java</span>
+<span class="code-annotation">@Entity</span>
+<span class="code-keyword">public class</span> <span class="code-class">User</span> { <span class="code-comment">// &lt;-- 이 이름이 문제!</span>
+    <span class="code-annotation">@Id</span>
+    <span class="code-keyword">private</span> <span class="code-class">Long</span> id;
+    <span class="code-keyword">private</span> <span class="code-class">String</span> username;
 }</code></pre>
+
+                <h4 class="text-lg font-bold mt-6 mb-2">로그 분석</h4>
+                <p>서버가 시작될 때, JPA는 <code>CREATE TABLE user (...)</code> SQL을 생성하여 DB에 보냅니다. DB는 <code>user</code>라는 예약어를 테이블명으로 사용할 수 없으므로 문법 오류를 반환합니다.</p>
+                <pre><code class="text-red-400">JdbcSQLSyntaxErrorException</code>: Syntax error in SQL statement "create table user (..."</pre>
             </section>
             
-            <!-- Slide 7: 실습 @Qualifier -->
+            <!-- Slide 7: 실습 @Table -->
             <section class="slide">
-                <h2>// DEBUGGING 01: @Qualifier</h2>
-                <h3 class="mb-4 text-xl"><code>@Qualifier</code>로 사용할 Bean을 명확히 지정해주자!</h3>
+                <h2>// DEBUGGING 02: @Table Annotation</h2>
+                <h3 class="mb-4 text-xl"><code>@Table</code> 어노테이션으로 테이블 이름을 명확히 지정해줍시다.</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
-                        <h4 class="text-lg font-bold mb-2">구현체 클래스들</h4>
-<pre><code><span class="code-comment">// SmsNotificationService.java</span>
-<span class="code-annotation">@Service</span>(<span class="code-string">"smsNotifier"</span>)
-<span class="code-keyword">public class</span> <span class="code-class">SmsNotificationService</span> <span class="code-keyword">implements</span> <span class="code-class">NotificationService</span> { ... }
-
-<span class="code-comment">// EmailNotificationService.java</span>
-<span class="code-annotation">@Service</span>(<span class="code-string">"emailNotifier"</span>)
-<span class="code-keyword">public class</span> <span class="code-class">EmailNotificationService</span> <span class="code-keyword">implements</span> <span class="code-class">NotificationService</span> { ... }
-</code></pre>
+                        <h4 class="text-lg font-bold mb-2">오류 코드</h4>
+<pre><code><span class="code-comment">// User.java</span>
+<span class="code-annotation">@Entity</span>
+<span class="code-keyword">public class</span> <span class="code-class">User</span> {
+    ...
+}</code></pre>
                     </div>
                     <div>
                         <h4 class="text-lg font-bold mb-2">해결 코드</h4>
-<pre><code><span class="code-comment">// PostService.java</span>
-<span class="code-keyword">@Service</span>
-<span class="code-keyword">public class</span> <span class="code-class">PostService</span> {
-    <span class="code-keyword">private final</span> <span class="code-class">NotificationService</span> notificationService;
-
-    <span class="code-comment">// 생성자에서 @Qualifier로 사용할 Bean의 이름을 지정</span>
-    <span class="code-keyword">public</span> <span class="code-method">PostService</span>(<span class="code-annotation">@Qualifier</span>(<span class="code-string">"smsNotifier"</span>) <span class="code-class">NotificationService</span> ns) {
-        <span class="code-keyword">this</span>.notificationService = ns;
-    }
-}
-</code></pre>
+<pre><code><span class="code-comment">// User.java</span>
+<span class="code-annotation">@Entity</span>
+<span class="code-annotation">@Table</span>(name = <span class="code-string">"users"</span>) <span class="code-comment">// &lt;-- 'users'라는 이름으로 테이블 생성</span>
+<span class="code-keyword">public class</span> <span class="code-class">User</span> {
+    ...
+}</code></pre>
                     </div>
                 </div>
+                <blockquote class="mt-8 p-4 bg-green-900 bg-opacity-30 rounded-lg">
+                    <p class="text-xl font-bold">JPA 엔티티를 만들 때는 DB 예약어가 아닌지 확인하고, 충돌 시 <code>@Table(name=...)</code>으로 테이블 명을 직접 지정하는 습관을 들이는 것이 좋습니다.</p>
+                </blockquote>
             </section>
 
-            <!-- Slide 8: 유형 2. API 스펙과 500 에러 -->
+            <!-- Slide 8: 유형 3. API 스펙과 500 에러 -->
             <section class="slide">
-                 <h2>// ERROR TYPE 02: API Spec Mismatch</h2>
+                 <h2>// ERROR TYPE 03: API Spec Mismatch</h2>
                  <h3 class="text-2xl mb-4">"요청 데이터가 이상한데...?! (500 ERROR)"</h3>
                  
                  <h4 class="text-lg font-bold mt-6 mb-2">상황 분석</h4>
@@ -299,7 +336,7 @@
             
             <!-- Slide 9: 실습 DTO -->
             <section class="slide">
-                <h2>// DEBUGGING 02: Using DTO</h2>
+                <h2>// DEBUGGING 03: Using DTO</h2>
                 <h3 class="mb-4 text-xl">요청/응답 전용 객체(DTO)를 사용해 API 설계를 명확히 하기</h3>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                     <div>
@@ -327,9 +364,9 @@
                 </blockquote>
             </section>
             
-            <!-- Slide 10: 유형 3. Lombok 어노테이션 누락 -->
+            <!-- Slide 10: 유형 4. Lombok 어노테이션 누락 -->
             <section class="slide">
-                <h2>// ERROR TYPE 03: The Annotations</h2>
+                <h2>// ERROR TYPE 04: The Annotations</h2>
                 <h3 class="text-2xl mb-4">"분명 필드는 다 있는데, 왜 데이터를 못 읽지?"</h3>
 
                 <h4 class="text-lg font-bold mt-6 mb-2">상황 분석</h4>
@@ -348,7 +385,7 @@
 
             <!-- Slide 11: 실습 Lombok -->
             <section class="slide">
-                <h2>// DEBUGGING 03: The Reason for Lombok</h2>
+                <h2>// DEBUGGING 04: The Reason for Lombok</h2>
                 <h3 class="mb-4 text-xl">Lombok 활용을 위해서 잊지 말 것!</h3>
 
                 <h4 class="text-lg font-bold mb-2">Jackson(JSON 변환기)의 작업 순서</h4>
@@ -389,7 +426,7 @@
                 <ol class="space-y-4">
                     <li class="p-4 bg-gray-800 rounded-lg">
                         <strong class="text-yellow-300 text-lg">1. 가장 위에서부터 읽어라</strong>
-                        <p class="mt-1">맨 위에 있는 예외 메시지가 문제의 현상입니다. (<code class="code-class">NullPointerException</code>, <code class="code-class">IllegalStateException</code> 등)</p>
+                        <p class="mt-1">주로 맨 위에 있는 예외 메시지가 문제의 현상입니다.(예외도 있음 당연히) (<code class="code-class">NullPointerException</code>, <code class="code-class">IllegalStateException</code> 등)</p>
                     </li>
                     <li class="p-4 bg-gray-800 rounded-lg">
                         <strong class="text-yellow-300 text-lg">2. <code class="code-keyword">Caused by:</code>를 찾아라</strong>
@@ -409,8 +446,9 @@
 <span class="code-keyword">public class</span> <span class="code-class">Summary</span> {
     <span class="code-keyword">public static void</span> <span class="code-method">main</span>(<span class="code-class">String</span>[] args) {
         <span class="code-keyword">System</span>.<span class="code-class">out</span>.<span class="code-method">println</span>(<span class="code-string">"1. 4xx 에러는 클라이언트, 5xx 에러는 서버 문제."</span>);
-        <span class="code-keyword">System</span>.<span class="code-class">out</span>.<span class="code-method">println</span>(<span class="code-string">"2. 로그는 위에서부터, 'Caused by'와 '내 코드'를 중심으로!"</span>);
-        <span class="code-keyword">System</span>.<span class="code-class">out</span>.<span class="code-method">println</span>(<span class="code-string">"3. DTO와 Lombok은 API 설계 및 프레임워크와의 약속이다."</span>);
+        <span class="code-keyword">System</span>.<span class="code-class">out</span>.<span class="code-method">println</span>(<span class="code-string">"2. 코드가 완벽한데 안된다? 실행 환경(환경 변수)을 의심하기."</span>);
+        <span class="code-keyword">System</span>.<span class="code-class">out</span>.<span class="code-method">println</span>(<span class="code-string">"3. 로그는 위에서부터, 'Caused by'와 '내 코드'를 중심으로!"</span>);
+        <span class="code-keyword">System</span>.<span class="code-class">out</span>.<span class="code-method">println</span>(<span class="code-string">"4. DTO와 Lombok은 API 설계 및 프레임워크와의 약속이다."</span>);
     }
 }
 </code></pre>
